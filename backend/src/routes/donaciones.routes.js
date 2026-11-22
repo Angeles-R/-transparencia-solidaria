@@ -146,10 +146,12 @@ router.post("/", async (req, res) => {
 
     const resultado = await pool.query(
       `INSERT INTO donaciones
-       (donante_id, tipo, descripcion, monto)
-       VALUES ($1, $2, $3, $4)
+       (donante_id, tipo, descripcion, monto, creado_por)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [donanteFinal, tipo, descripcion.trim(), montoFinal]
+      [donanteFinal, tipo, descripcion.trim(), montoFinal,
+        req.usuario.id
+      ]
     );
 
     res.status(201).json({

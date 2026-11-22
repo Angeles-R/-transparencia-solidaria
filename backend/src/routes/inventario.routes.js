@@ -54,9 +54,12 @@ router.get("/movimientos", async (req, res) => {
         m.tipo,
         m.cantidad,
         m.observaciones,
+        m.creado_por,
+        u.nombre AS responsable,
         m.creado_en
       FROM inventario_movimientos m
       INNER JOIN productos p ON p.id = m.producto_id
+      LEFT JOIN usuarios u ON u.id = m.creado_por
       ORDER BY m.id DESC
     `);
 
@@ -91,9 +94,12 @@ router.get("/producto/:id", async (req, res) => {
         m.tipo,
         m.cantidad,
         m.observaciones,
+        m.creado_por,
+        u.nombre AS responsable,
         m.creado_en
       FROM inventario_movimientos m
       INNER JOIN productos p ON p.id = m.producto_id
+      LEFT JOIN usuarios u ON u.id = m.creado_por
       WHERE m.producto_id = $1
       ORDER BY m.id DESC
     `, [id]);
@@ -173,14 +179,15 @@ router.post("/", async (req, res) => {
 
     const resultado = await client.query(`
       INSERT INTO inventario_movimientos
-        (producto_id, tipo, cantidad, observaciones)
-      VALUES ($1, $2, $3, $4)
+        (producto_id, tipo, cantidad, observaciones, creado_por)
+      VALUES ($1, $2, $3, $4, $5)
       RETURNING *
     `, [
       producto_id,
       tipo,
       cantidad,
-      observaciones || null
+      observaciones || null,
+      req.usuario.id
     ]);
 
     await client.query("COMMIT");
@@ -261,13 +268,14 @@ router.post("/salida", async (req, res) => {
 
     const resultado = await client.query(`
       INSERT INTO inventario_movimientos
-        (producto_id, tipo, cantidad, observaciones)
-      VALUES ($1, 'salida', $2, $3)
+        (producto_id, tipo, cantidad, observaciones, creado_por)
+      VALUES ($1, 'salida', $2, $3, $4)
       RETURNING *
     `, [
       producto_id,
       cantidad,
-      observaciones || null
+      observaciones || null,
+      req.usuario.id
     ]);
 
     await client.query("COMMIT");

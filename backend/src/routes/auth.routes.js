@@ -1,14 +1,26 @@
 
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/database");
 const authMiddleware = require("../middlewares/auth.middleware");
 
 const router = express.Router();
+// Limitar intentos fallidos de inicio de sesión
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  limit: 5, // Máximo 5 intentos
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: {
+    mensaje: "Demasiados intentos de inicio de sesión. Intenta nuevamente en 15 minutos.",
+  },
+});
 
 // Iniciar sesión
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 

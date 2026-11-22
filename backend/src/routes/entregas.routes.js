@@ -182,10 +182,12 @@ router.post("/", permitirRoles("admin", "operador"), async (req, res) => {
     }
 
     const nuevaEntrega = await client.query(`
-      INSERT INTO entregas (beneficiario_id, descripcion)
-      VALUES ($1, $2)
+      INSERT INTO entregas (beneficiario_id, descripcion, creado_por)
+      VALUES ($1, $2, $3)
       RETURNING *
-    `, [beneficiario_id, descripcion.trim()]);
+    `, [beneficiario_id, descripcion.trim(),
+       req.usuario.id 
+       ]);
 
     const entrega = nuevaEntrega.rows[0];
 
@@ -203,13 +205,14 @@ router.post("/", permitirRoles("admin", "operador"), async (req, res) => {
 
       await client.query(`
         INSERT INTO inventario_movimientos
-          (producto_id, entrega_id, tipo, cantidad, observaciones)
-        VALUES ($1, $2, 'salida', $3, $4)
+          (producto_id, entrega_id, tipo, cantidad, observaciones, creado_por)
+        VALUES ($1, $2, 'salida', $3, $4, $5)
       `, [
         producto.producto_id,
         entrega.id,
         producto.cantidad,
-        "Salida por entrega comunitaria"
+        "Salida por entrega comunitaria",
+        req.usuario.id
       ]);
     }
 
@@ -222,7 +225,7 @@ router.post("/", permitirRoles("admin", "operador"), async (req, res) => {
 
   } catch (error) {
     await client.query("ROLLBACK");
-    console.error("Error al registrar entrega:", error.message);
+    console.error("Error detallado al registrar entrega:", error.message);
     res.status(500).json({ mensaje: "Error al registrar la entrega" });
   } finally {
     client.release();
@@ -311,13 +314,14 @@ router.delete("/:id", permitirRoles("admin"), async (req, res) => {
     for (const detalle of detalles.rows) {
       await client.query(`
         INSERT INTO inventario_movimientos
-          (producto_id, entrega_id, tipo, cantidad, observaciones)
-        VALUES ($1, $2, 'entrada', $3, $4)
+          (producto_id, entrega_id, tipo, cantidad, observaciones, creado_por)
+        VALUES ($1, $2, 'entrada', $3, $4, $5)
       `, [
         detalle.producto_id,
         id,
         detalle.cantidad,
-        "Devolución por cancelación de entrega"
+        "Devolución por cancelación de entrega",
+        req.usuario.id
       ]);
     }
 

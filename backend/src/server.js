@@ -1,5 +1,8 @@
 
 const express = require("express");
+const helmet = require("helmet");
+const cors = require("cors");
+
 const pool = require("./config/database");
 require("dotenv").config();
 
@@ -14,8 +17,18 @@ const authRoutes = require("./routes/auth.routes");
 const usuariosRoutes = require("./routes/usuarios.routes");
 
 const app = express();
+// Protección de cabeceras HTTP
+app.use(helmet());
 
-app.use(express.json());
+// Control de acceso desde el frontend
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
+
+// Procesamiento de solicitudes JSON
+app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/donantes", authMiddleware, donantesRoutes);
 app.use("/api/donaciones", authMiddleware, donacionesRoutes);
