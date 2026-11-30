@@ -59,22 +59,67 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
   try {
     const { nombre, telefono, email, tipo } = req.body;
+     
+    const nombreLimpio = String(nombre || "").trim();
+    const telefonoLimpio = String(telefono || "").trim();
+    const emailLimpio = String(email || "").trim().toLowerCase();
 
-    if (!nombre || !nombre.trim()) {
-      return res.status(400).json({
-        mensaje: "El nombre del donante es obligatorio",
-      });
+    // VALIDAR CAMPOS OBLIGATORIOS
+        if (!nombreLimpio || !emailLimpio || !tipo) {
+           return res.status(400).json({
+             mensaje: "El nombre, correo electrónico y tipo son obligatorios",
+          });
+        }
+
+   // VALIDAR TELÉFONO (OPCIONAL)
+        if (
+           telefonoLimpio !== "" &&
+             !/^\d{10}$/.test(telefonoLimpio)
+        ) {
+          return res.status(400).json({
+            mensaje: "El teléfono debe contener exactamente 10 números",
+          });
+       }
+
+       // VALIDAR FORMATO DEL CORREO ELECTRÓNICO
+    const patronEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+       if (!patronEmail.test(emailLimpio)) {
+          return res.status(400).json({
+            mensaje: "Ingresa un correo electrónico válido",
+          });
+       }
+
+    // VALIDAR TIPO DE DONANTE
+        if (!["persona", "empresa", "organizacion"].includes(tipo)) {
+           return res.status(400).json({
+             mensaje: "Tipo de donante inválido",
+           });
+        } 
+    // VERIFICAR SI EL CORREO YA ESTÁ REGISTRADO
+    const correoExistente = await pool.query(
+    `SELECT id
+    FROM donantes
+    WHERE LOWER(TRIM(email)) = $1
+    LIMIT 1`,
+    [emailLimpio]
+    );
+
+    if (correoExistente.rows.length > 0) {
+    return res.status(409).json({
+        mensaje: "Este correo electrónico ya está registrado",
+    });
     }
-
+      
     const resultado = await pool.query(
       `INSERT INTO donantes (nombre, telefono, email, tipo)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
       [
-        nombre.trim(),
-        telefono || null,
-        email || null,
-        tipo || "persona",
+        nombreLimpio,
+        telefonoLimpio || null,
+        emailLimpio,
+        tipo,
       ]
     );
 
@@ -83,12 +128,20 @@ router.post("/", async (req, res) => {
       donante: resultado.rows[0],
     });
   } catch (error) {
-    console.error(error);
+  console.error("Error al registrar donante:", error);
 
-    res.status(500).json({
-      mensaje: "Error al registrar el donante",
+  // CORREO DUPLICADO EN POSTGRESQL
+  if (error.code === "23505" &&
+      error.constraint === "donantes_email_unico") {
+    return res.status(409).json({
+      mensaje: "Este correo electrónico ya está registrado",
     });
   }
+
+  res.status(500).json({
+    mensaje: "Error al registrar el donante",
+  });
+}
 });
 
 

@@ -2,8 +2,10 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Only the counter authority can update this counter")]
-    Unauthorized,
-    #[msg("Counter has reached the maximum value")]
-    CounterOverflow,
+    #[msg("The donation amount must be greater than zero")]
+    InvalidAmount,
+    #[msg("The reference must contain between 1 and 100 characters")]
+    InvalidReference,
+    #[msg("The donation is already inactive")]
+    DonationInactive,
 }

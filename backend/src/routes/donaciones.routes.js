@@ -18,7 +18,11 @@ router.get("/", async (req, res) => {
         d.monto,
         d.fecha_recepcion,
         d.estado,
-        d.creado_en
+        d.creado_en,
+        d.wallet_solana,
+        d.firma_solana,
+        d.firma_actualizacion_solana,
+        d.firma_cancelacion_solana
       FROM donaciones d
       LEFT JOIN donantes dn
         ON d.donante_id = dn.id
@@ -56,7 +60,11 @@ router.get("/:id", async (req, res) => {
         d.monto,
         d.fecha_recepcion,
         d.estado,
-        d.creado_en
+        d.creado_en,
+        d.wallet_solana,
+        d.firma_solana,
+        d.firma_actualizacion_solana,
+        d.firma_cancelacion_solana
       FROM donaciones d
       LEFT JOIN donantes dn
         ON d.donante_id = dn.id
@@ -276,6 +284,106 @@ router.delete("/:id", permitirRoles("admin"), async (req, res) => {
 
     res.status(500).json({
       mensaje: "Error al cancelar la donacion"
+    });
+  }
+});
+
+
+// GUARDAR FIRMAS DE TRAZABILIDAD EN SOLANA
+router.patch("/:id/solana", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { operacion, wallet_solana, firma } = req.body;
+
+    if (!req.usuario) {
+      return res.status(401).json({
+        mensaje: "Debes iniciar sesion"
+      });
+    }
+
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({
+        mensaje: "ID de donacion invalido"
+      });
+    }
+
+    if (!["registro", "actualizacion", "cancelacion"].includes(operacion)) {
+      return res.status(400).json({
+        mensaje: "Operacion de Solana invalida"
+      });
+    }
+
+    const walletValida =
+      typeof wallet_solana === "string" &&
+      /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet_solana);
+
+    const firmaValida =
+      typeof firma === "string" &&
+      /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(firma);
+
+    if (!walletValida || !firmaValida) {
+      return res.status(400).json({
+        mensaje: "Wallet o firma de Solana invalida"
+      });
+    }
+
+    let resultado;
+
+    if (operacion === "registro") {
+      resultado = await pool.query(
+        `UPDATE donaciones
+         SET wallet_solana = $1,
+             firma_solana = $2
+         WHERE id = $3
+           AND tipo = 'economica'
+           AND firma_solana IS NULL
+           AND wallet_solana IS NULL
+         RETURNING id, wallet_solana, firma_solana`,
+        [wallet_solana, firma, id]
+      );
+    }
+
+    if (operacion === "actualizacion") {
+      resultado = await pool.query(
+        `UPDATE donaciones
+         SET firma_actualizacion_solana = $1
+         WHERE id = $2
+           AND wallet_solana = $3
+           AND firma_solana IS NOT NULL
+           AND estado = 'recibida'
+         RETURNING id, wallet_solana, firma_actualizacion_solana`,
+        [firma, id, wallet_solana]
+      );
+    }
+
+    if (operacion === "cancelacion") {
+      resultado = await pool.query(
+        `UPDATE donaciones
+         SET firma_cancelacion_solana = $1
+         WHERE id = $2
+           AND wallet_solana = $3
+           AND firma_solana IS NOT NULL
+         RETURNING id, wallet_solana, firma_cancelacion_solana`,
+        [firma, id, wallet_solana]
+      );
+    }
+
+    if (resultado.rows.length === 0) {
+      return res.status(409).json({
+        mensaje: "No se pudo guardar la firma. Verifica la donacion y la wallet asociada."
+      });
+    }
+
+    res.json({
+      mensaje: "Firma de Solana guardada correctamente",
+      donacion: resultado.rows[0]
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      mensaje: "Error al guardar la firma de Solana"
     });
   }
 });

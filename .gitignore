@@ -22,3 +22,11 @@ id.json
 .vscode/
 *.rs.bk
 .yarn/
+
+# Archivos generados y respaldos
+dist/
+*.bak
+*.bak-*
+*.bak-*
+
+app/idl.json.bak-*

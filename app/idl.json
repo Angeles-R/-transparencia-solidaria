@@ -1,0 +1,270 @@
+{
+  "address": "9TWFRqedPxuPewgFYayhLyKB4p6xy3zMw4v5yVASkkVk",
+  "metadata": {
+    "name": "transparencia_solidaria",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "cancel_donation",
+      "discriminator": [
+        177,
+        96,
+        122,
+        129,
+        224,
+        6,
+        154,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "donation",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  111,
+                  110,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "account",
+                "path": "donation.donation_id",
+                "account": "DonationRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "donation"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "register_donation",
+      "discriminator": [
+        164,
+        201,
+        222,
+        237,
+        148,
+        135,
+        163,
+        193
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "donation",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  111,
+                  110,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "donation_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "donation_id",
+          "type": "u64"
+        },
+        {
+          "name": "amount_centavos",
+          "type": "u64"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "update_donation",
+      "discriminator": [
+        116,
+        118,
+        85,
+        190,
+        171,
+        209,
+        86,
+        162
+      ],
+      "accounts": [
+        {
+          "name": "donation",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  111,
+                  110,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "account",
+                "path": "donation.donation_id",
+                "account": "DonationRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "donation"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_centavos",
+          "type": "u64"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "DonationRecord",
+      "discriminator": [
+        219,
+        64,
+        180,
+        111,
+        72,
+        70,
+        71,
+        0
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidAmount",
+      "msg": "The donation amount must be greater than zero"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidReference",
+      "msg": "The reference must contain between 1 and 100 characters"
+    },
+    {
+      "code": 6002,
+      "name": "DonationInactive",
+      "msg": "The donation is already inactive"
+    }
+  ],
+  "types": [
+    {
+      "name": "DonationRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "donation_id",
+            "type": "u64"
+          },
+          {
+            "name": "amount_centavos",
+            "type": "u64"
+          },
+          {
+            "name": "reference",
+            "type": "string"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "is_active",
+            "type": "bool"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "DONATION_SEED",
+      "type": "bytes",
+      "value": "[100, 111, 110, 97, 116, 105, 111, 110]"
+    }
+  ]
+}

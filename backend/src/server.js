@@ -1,10 +1,10 @@
 
+require("dotenv").config();
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
 
 const pool = require("./config/database");
-require("dotenv").config();
 
 const authMiddleware = require("./middlewares/auth.middleware");
 const donantesRoutes = require("./routes/donantes.routes");
@@ -15,6 +15,7 @@ const entregasRoutes = require("./routes/entregas.routes");
 const inventarioRoutes = require("./routes/inventario.routes");
 const authRoutes = require("./routes/auth.routes");
 const usuariosRoutes = require("./routes/usuarios.routes");
+const dashboardRoutes = require("./routes/dashboard.routes");
 
 const app = express();
 // Protección de cabeceras HTTP
@@ -22,7 +23,7 @@ app.use(helmet());
 
 // Control de acceso desde el frontend
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  origin: process.env.FRONTEND_URL || "http://localhost:5174",
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
@@ -37,6 +38,7 @@ app.use("/api/beneficiarios", authMiddleware, beneficiariosRoutes);
 app.use("/api/entregas", authMiddleware, entregasRoutes);
 app.use("/api/inventario", authMiddleware, inventarioRoutes);
 app.use("/api/usuarios", authMiddleware, usuariosRoutes);
+app.use("/api/dashboard", authMiddleware, dashboardRoutes);
 
 app.use("/api/auth", authRoutes);
 
