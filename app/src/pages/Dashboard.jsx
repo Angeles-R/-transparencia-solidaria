@@ -18,6 +18,10 @@ import {
 import DashboardLayout from "../layouts/DashboardLayout";
 import Donantes from "./Donantes";
 import Donaciones from "./Donaciones";
+import Productos from "./Productos";
+import Beneficiarios from "./Beneficiarios";
+import Inventario from "./Inventario";
+import Entregas from "./Entregas";
 import { apiFetch } from "../services/api";
 
 const tarjetas = [
@@ -273,10 +277,25 @@ export default function Dashboard({ usuario, onLogout }) {
       {seccionActiva === "Donaciones" && (
         <Donaciones usuario={usuario} />
       )}
+     
+     {seccionActiva === "Productos" && (
+  	<Productos usuario={usuario} />
+      )} 
 
-      {seccionActiva !== "Panel principal" &&
-       seccionActiva !== "Donantes" &&
-       seccionActiva !== "Donaciones" && (
+     {seccionActiva === "Beneficiarios" && (
+  	<Beneficiarios usuario={usuario} />
+      )}
+
+     {seccionActiva === "Inventario" && (
+    <Inventario usuario={usuario} />
+      )} 
+
+      {seccionActiva === "Entregas" && (
+        <Entregas usuario={usuario} />
+      )}
+
+     {!["Panel principal", "Donantes", "Donaciones", "Productos", "Beneficiarios", "Inventario", "Entregas"].includes
+      (seccionActiva) && (
   <div className="module-placeholder">
     <h2>{seccionActiva}</h2>
     <p>El módulo se encuentra en preparación.</p>
