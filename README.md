@@ -166,3 +166,11 @@ Las siguientes capturas documentan el funcionamiento de la plataforma y su integ
 ### Transacción confirmada en Solana Devnet
 
 ![Transacción de Transparencia Solidaria en Solana Explorer](evidencias/solana-transaccion.png)
+
+### Detalles adicionales de la transacción
+
+Las siguientes capturas muestran información complementaria de la ejecución del programa en Solana Devnet, incluyendo los detalles del programa y sus logs.
+
+![Detalle adicional de la transacción 1](evidencias/solana-transaccion1.png)
+
+![Detalle adicional de la transacción 2](evidencias/solana-transaccion2.png)
