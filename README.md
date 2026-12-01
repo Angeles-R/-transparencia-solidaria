@@ -142,3 +142,27 @@ Prototipo funcional desarrollado como proyecto final del **Advanced Bootcamp - S
 **Red blockchain:** Solana Devnet.
 
 **Objetivo:** contribuir a la transparencia y trazabilidad de los apoyos comunitarios mediante tecnología blockchain.
+
+## 12. Evidencias visuales del proyecto
+
+Las siguientes capturas documentan el funcionamiento de la plataforma y su integración con Solana Devnet.
+
+### Dashboard y conexión de wallet
+
+![Dashboard de Transparencia Solidaria](evidencias/dashboard.png)
+
+### Historial de donaciones
+
+![Historial de donaciones](evidencias/donaciones.png)
+
+### Control de inventario
+
+![Control de inventario](evidencias/inventario.png)
+
+### Registro de entregas
+
+![Registro de entregas](evidencias/entregas.png)
+
+### Transacción confirmada en Solana Devnet
+
+![Transacción de Transparencia Solidaria en Solana Explorer](evidencias/solana-transaccion.png)
